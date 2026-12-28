@@ -27,7 +27,7 @@ Each stage ends with a single pass/fail **gate** — don't start the next until 
 - Fixed at `192.168.<sub>.200` on `eth0` (DHCP reservation in the router). Replace `<sub>`
   with your actual subnet octet (read it off the router).
 - 3 boards on the Pi's onboard USB + the 45 W USB-C PSU (no hub; see Stage 1 fallback).
-- Board 1 MAC `e0:8c:fe:59:82:64` · Board 2 (Marauder) MAC `b0:cb:d8:cc:92:b0`.
+- Board 0 = `wifi-tools` multi-tool · Board 1 = evil-twin AP · Board 2 = ESP32 Marauder.
 
 ---
 
