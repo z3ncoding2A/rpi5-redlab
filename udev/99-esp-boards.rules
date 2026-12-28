@@ -1,0 +1,31 @@
+# Stable device names for the 3 ESP32 boards (CP2102 USB-serial: 10c4:ea60).
+# Three identical adapters otherwise swap /dev/ttyUSB0/1/2 on every boot; these
+# rules pin a fixed symlink per board so flash/monitor always hit the right one.
+# This is the real "link all 4 devices" step — the Pi plus its 3 boards.
+#
+# Install:
+#   sudo cp 99-esp-boards.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   (then replug the boards)
+#
+# ── PREFERRED: match by the adapter's unique serial ──────────────────────────
+# Find each board's serial (plug ONE at a time to know which is which):
+#   udevadm info -a -n /dev/ttyUSB0 | grep '{serial}'
+# Replace the SERIAL_* placeholders below.
+#
+# WARNING: many cheap CP2102 clones ship with the SAME serial ("0001"). If two
+# boards report the same serial, they can't be told apart this way — comment out
+# this block and use the by-port fallback at the bottom instead.
+
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="SERIAL_BOARD0",   SYMLINK+="esp-board0",   GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="SERIAL_EVIL",     SYMLINK+="esp-evil",     GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="SERIAL_MARAUDER", SYMLINK+="esp-marauder", GROUP="dialout", MODE="0660"
+
+# ── FALLBACK: pin by physical USB port (board = whichever port it's plugged into) ──
+# Use this if the serials collide. Find each port's path:
+#   udevadm info -q property -n /dev/ttyUSB0 | grep -E 'ID_PATH=|KERNELS'
+# Then fill KERNELS== with the port (e.g. "1-1.1:1.0") and uncomment:
+#
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", KERNELS=="PORT_BOARD0",   SYMLINK+="esp-board0",   GROUP="dialout", MODE="0660"
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", KERNELS=="PORT_EVIL",     SYMLINK+="esp-evil",     GROUP="dialout", MODE="0660"
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", KERNELS=="PORT_MARAUDER", SYMLINK+="esp-marauder", GROUP="dialout", MODE="0660"

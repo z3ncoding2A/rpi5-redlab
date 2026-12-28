@@ -1,0 +1,12 @@
+# AdGuard Home runtime data — the conf holds the admin password hash. Never commit.
+compose/work/
+compose/conf/
+
+# Firmware build output copied from the build machine
+build/
+*.bin
+
+# editor / OS cruft
+*.swp
+*~
+.DS_Store

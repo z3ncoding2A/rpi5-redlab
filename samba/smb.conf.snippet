@@ -1,0 +1,27 @@
+# RPi5 red-lab NAS share.
+#
+# Install:
+#   sudo groupadd -f nas
+#   sudo useradd -M -s /usr/sbin/nologin -g nas nasuser   # a share-only account
+#   sudo mkdir -p /srv/nas && sudo chgrp nas /srv/nas && sudo chmod 2775 /srv/nas
+#   sudo tee -a /etc/samba/smb.conf < smb.conf.snippet     # append this block
+#   sudo smbpasswd -a nasuser                               # set the SMB password
+#   sudo systemctl enable --now smbd
+#
+# /srv/nas is on the SD card for now. When a real USB/NVMe drive arrives, mount
+# it at the SAME /srv/nas via /etc/fstab — clients keep using //redlab/nas with
+# no change. Keep churn low on the SD placeholder (it wears out).
+
+[nas]
+   comment = RPi5 Red-Lab NAS
+   path = /srv/nas
+   browseable = yes
+   read only = no
+   writable = yes
+   valid users = @nas
+   create mask = 0664
+   directory mask = 2775
+   force group = nas
+   vfs objects = recycle
+   recycle:repository = .recycle
+   recycle:keeptree = yes

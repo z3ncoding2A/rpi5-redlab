@@ -1,0 +1,20 @@
+# AdGuard Home — network-wide DNS adblocker for the RPi5 red-lab hub.
+#
+# Host networking so AdGuard binds :53 and its web UI directly on the Pi and
+# sees real LAN client IPs for per-client stats. This REQUIRES port 53 to be
+# free first — disable the systemd-resolved stub listener (README › Stage 3),
+# or the container exits with "address already in use".
+#
+# Bring up:   docker compose -f adguardhome.yml up -d
+# First-run setup wizard:  http://192.168.<sub>.200:3000
+# After the wizard the admin UI moves to the port you pick (keep 3000 to avoid
+# clashing with anything else on the Pi).
+services:
+  adguardhome:
+    image: adguard/adguardhome:latest   # pin a tag (e.g. :v0.107.x) for reproducible rebuilds
+    container_name: adguardhome
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./work:/opt/adguardhome/work    # runtime data + stats (gitignored)
+      - ./conf:/opt/adguardhome/conf    # AdGuardHome.yaml lives here after setup
