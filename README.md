@@ -182,3 +182,10 @@ udev/99-esp-boards.rules  stable per-board symlinks
 scripts/esp-flash.sh      flaky-link flash recipe (retry ≤5×)
 samba/smb.conf.snippet    the [nas] share
 ```
+
+## Ignored files (`.gitignore`)
+
+Build artifacts stay out of the repo. The firmware you copy over to flash Board 0
+(`build/` and any `*.bin`) is gitignored: it's rebuilt on the main machine, never
+committed here. Also ignored is AdGuard Home's runtime data (`compose/work/`,
+`compose/conf/`), because its config holds the admin password hash.
