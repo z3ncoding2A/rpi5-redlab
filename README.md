@@ -140,8 +140,35 @@ the share auto-remounts and the file persists.
 3. **Setup wizard:** open `http://192.168.<sub>.200:3000`, set the admin login, keep the
    web UI on 3000, choose an **encrypted upstream** (DoH to Cloudflare `https://cloudflare-dns.com/dns-query`
    or Quad9), and enable the default blocklists.
-4. **Cutover (reversible):** first point ONE client's DNS at `192.168.<sub>.200` and confirm.
-   Then set the router's DHCP to hand out the Pi as the LAN DNS server.
+4. **Cutover (reversible).** Prove it on one client, then flip the whole LAN —
+   and write down the rollback value *before* you touch the router.
+
+   a. **Record the rollback.** On the router's DHCP page, note the DNS server it
+      currently hands out (usually the router's own IP or the ISP's). That value
+      is what you restore to if anything goes wrong.
+   b. **Prove one client first.** On a single laptop/phone, set DNS manually to
+      `192.168.<sub>.200` and confirm both resolution and blocking:
+      ```sh
+      dig @192.168.<sub>.200 example.com    +short   # resolves to a real IP
+      dig @192.168.<sub>.200 doubleclick.net +short   # blocked: 0.0.0.0 or empty
+      ```
+      Browse a few minutes and watch that client appear in AdGuard's Query Log.
+   c. **Flip the LAN.** In the router's DHCP settings, set the DNS server it hands
+      out (DHCP **option 6**) to `192.168.<sub>.200`. Save, then renew one client's
+      lease and confirm it now uses the Pi *without* the `@`:
+      ```sh
+      sudo dhclient -r && sudo dhclient     # or just reconnect Wi-Fi
+      dig doubleclick.net +short            # still blocked via the pushed server
+      ```
+   d. **Don't orphan DNS.** With host networking AdGuard is now the LAN's only
+      resolver — if the Pi is down, the LAN loses DNS. Either keep the Pi as a
+      known single point of failure (rollback handy), or add a second resolver in
+      DHCP (note: clients may then bypass blocking).
+
+   **Rollback:** set the router's DHCP DNS back to the step-4a value and renew
+   leases. To also hand port 53 back to the Pi, re-enable the stub listener
+   (`DNSStubListener=yes` in `/etc/systemd/resolved.conf`, then
+   `sudo systemctl restart systemd-resolved`).
 
 **Gate:** `dig @192.168.<sub>.200 doubleclick.net` returns a block (`0.0.0.0`/NXDOMAIN) and
 `dig @192.168.<sub>.200 example.com` resolves · a client on the Pi's DNS shows ads gone ·
